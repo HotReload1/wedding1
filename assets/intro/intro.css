@@ -1,0 +1,37 @@
+/* الظرف (مقدمة الدعوة) — كل القواعد محصورة داخل #intro حتى ما تأثر على الصفحة */
+html.intro-lock, html.intro-lock body { overflow: hidden; height: 100%; }
+html.intro-lock .hero-wrap * { animation-play-state: paused !important; }   /* حركة الواجهة بتبدأ بعد ما يفتح الظرف */
+.hero__video { transition: transform 3.2s cubic-bezier(.16,.7,.2,1); }
+html.intro-lock .hero__video { transform: scale(1.1); }
+
+#intro { position: fixed; inset: 0; z-index: 1000; background: #3d070b; overflow: hidden;
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: none; direction: ltr; }
+#intro .env { --w: 100vw; --h: 100vh; position: absolute; top: 0; left: 0; width: var(--w); height: var(--h); overflow: hidden; cursor: pointer;
+  transform-origin: 51% 49%; will-change: transform; opacity: 0; transition: opacity .4s ease; }
+@supports (height: 100dvh) { #intro .env { --h: 100dvh; } }
+/* شاشة عريضة: ظرف بحجم الموبايل بالمنتصف */
+@media (min-aspect-ratio: 3/4) { #intro .env { --w: calc(var(--h) * 941 / 1672); left: calc(50% - var(--w) / 2); } }
+#intro.ready .env { opacity: 1; }
+#intro .layer { position: absolute; inset: 0; }
+#intro #i-poster, #intro #i-scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#intro #i-scene { opacity: 0; }   /* قماشة WebGL غير مرسومة بتطلع سودا: مخفية لحد أول رسمة */
+#intro .gold { background: url(gold.webp) 0 0/100% 100%; mix-blend-mode: screen; opacity: 0; }
+#intro .light, #intro .rays { position: absolute; inset: 0; mix-blend-mode: screen; opacity: 0; pointer-events: none; will-change: opacity; }
+#intro .light { background: radial-gradient(ellipse 34% 22% at 51% 49%, #fff8e0 0, rgba(255,196,96,.75) 30%, rgba(255,150,40,.25) 60%, transparent 100%); }
+#intro .rays { inset: auto; left: 51%; top: 49%; width: calc(var(--h) * .9); height: calc(var(--h) * .9); margin: calc(var(--h) * -.45) 0 0 calc(var(--h) * -.45);
+  background: repeating-conic-gradient(rgba(255,205,120,.5) 0 2deg, transparent 7deg 17deg, rgba(255,205,120,.25) 20deg, transparent 24deg 30deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 0, transparent 92%); mask-image: radial-gradient(closest-side, #000 0, transparent 92%); }
+#intro #i-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
+#intro .seal { --k: max(calc(var(--w) / 941), calc(var(--h) / 1672)); position: absolute; pointer-events: none; will-change: transform;
+  left: calc(var(--w) * .50903); top: calc(var(--h) * .46352); width: calc(var(--k) * 322); height: calc(var(--k) * 322); transform: translate(-50%, -50%); }
+#intro #i-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+#intro .seal img { position: absolute; inset: 0; width: 100%; height: 100%; }
+#intro .halo { position: absolute; inset: -35%; border-radius: 50%; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(circle, transparent 24%, rgba(255,190,80,.95) 31%, rgba(255,160,50,.35) 48%, transparent 70%); }
+#intro #i-btn { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; margin: 0; background: none; cursor: pointer; }
+#intro #i-btn:focus-visible { outline: 2px solid #ffd9a0; outline-offset: -4px; }
+
+/* الانتقال: نور يملأ الشاشة ثم يتلاشى ويظهر الموقع */
+#intro #i-bloom { position: absolute; left: 0; top: 0; border-radius: 50%; opacity: 0; pointer-events: none; will-change: transform, opacity;
+  background: radial-gradient(circle closest-side, #fffef8 0, #fff8e8 12%, #fff3da 30%, rgba(255,236,196,.94) 42%, rgba(255,222,160,.74) 54%, rgba(255,205,120,.46) 68%, rgba(255,190,90,.2) 83%, rgba(255,180,80,0) 100%); }
+#intro #i-flash { position: absolute; inset: 0; background: #fff3da; opacity: 0; pointer-events: none; }

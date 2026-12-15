@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="intro-lock">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دعوة زفاف</title>
+
+<!-- ============================================================
+     (1) الخطوط — الخطوط الافتراضية محمّلة محلياً من assets/fonts (بتشتغل بدون إنترنت):
+       Aref Ruqaa ← العناوين والأسماء      Amiri ← النصوص والتاريخ      Cormorant Garamond ← الأرقام
+     لتغيير الخط: بدّل اسمه بمتغيرات --font-title و --font-names و --font-body و --font-text و --font-num
+     داخل :root. ولاستعمال خط جديد من Google Fonts ضيف سطر <link> لخطه هون وبعدين اكتب اسمه بالمتغير.
+     أمثلة حلوة للأعراس: Katibeh, Reem Kufi, Lateef, Mirza, Harmattan, El Messiri
+     ============================================================ -->
+<link rel="stylesheet" href="assets/fonts.css">
+<!-- الظرف (مقدمة الدعوة): الملفات بمجلد assets/intro -->
+<link rel="stylesheet" href="assets/intro/intro.css">
+<link rel="preload" as="image" href="assets/intro/closed.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/intro/seal.webp" fetchpriority="high">
+<link rel="preload" as="script" href="assets/intro/textures.js">
+<noscript><style>#intro{display:none!important}html.intro-lock,html.intro-lock body{overflow:auto!important}html.intro-lock .hero-wrap *{animation-play-state:running!important}</style></noscript>
+<!-- <link href="https://fonts.googleapis.com/css2?family=Katibeh&display=swap" rel="stylesheet"> -->
+
+<style>
+  :root {
+    /* ---------- الخطوط ---------- */
+    --font-title: "Aref Ruqaa", "Amiri", serif;   /* "يوم الزفاف" و "اسحب للأسفل" */
+    --font-names: "Aref Ruqaa", "Amiri", serif;   /* أسماء العروسين */
+    --font-body:  "Amiri", serif;                  /* التاريخ */
+
+    /* ---------- الألوان (نفس لون الفيديو المرجعي) ---------- */
+    --text-color: #5a1b25;                         /* عنابي غامق */
+    --glow: rgba(255, 232, 205, .55);              /* هالة خفيفة حتى يبين النص على الخلفية */
+    --page-bg: #f3d3b4;                            /* لون جانبي الصفحة على الشاشات العريضة */
+
+    /* ---------- أحجام النص (نسبة من عرض الهيرو) ---------- */
+    --size-title: 8cqw;
+    --size-date:  6cqw;
+    --size-names: 15cqw;
+    --size-amp:   8cqw;
+    --size-scroll: 6.5cqw;
+
+    /* ---------- مواضع النص (من أعلى الهيرو) ---------- */
+    --top-text: max(22cqw, 16%);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--page-bg);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ================= الهيرو ================= */
+  .hero {
+    position: relative;
+    margin-inline: auto;
+    height: 100vh;
+    height: 100svh;
+    width: 100%;
+    overflow: hidden;
+    container-type: inline-size;               /* حتى تتناسب الخطوط مع عرض الهيرو */
+    isolation: isolate;
+    background: #f6d9bd url("assets/poster.webp") center / cover no-repeat;
+  }
+
+  .hero__video {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center bottom;
+    z-index: 0;
+  }
+
+  /* ================= الزهور ================= */
+  .flower {
+    position: absolute;
+    bottom: calc(var(--u) * -26);
+    width: calc(var(--u) * 50);
+    height: auto;
+    z-index: 6;
+    pointer-events: none;
+    user-select: none;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  .flower--left  { left:  calc(var(--u) * -8); transform-origin: 20% 100%; animation: rise-left  2.2s cubic-bezier(.22,.8,.3,1) .4s forwards, sway-left  7s ease-in-out 2.6s infinite; }
+  .flower--right { right: calc(var(--u) * -2); transform-origin: 80% 100%; animation: rise-right 2.2s cubic-bezier(.22,.8,.3,1) .6s forwards, sway-right 8s ease-in-out 2.8s infinite; }
+
+  @keyframes rise-left  { from { opacity: 0; transform: translate(calc(var(--u) * -8), calc(var(--u) * 16)) rotate(-4deg) scale(.92); } to { opacity: 1; transform: none; } }
+  @keyframes rise-right { from { opacity: 0; transform: translate( calc(var(--u) * 8), calc(var(--u) * 16)) rotate( 4deg) scale(.92); } to { opacity: 1; transform: none; } }
+  @keyframes sway-left  { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate( 1.4deg); } }
+  @keyframes sway-right { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-1.4deg); } }
+
+  /* ================= النص ================= */
+  .invite {
+    position: absolute;
+    top: var(--top-text);
+    left: 0; right: 0;
+    z-index: 3;
+    text-align: center;
+    color: var(--text-color);
+    text-shadow: 0 0 1.6cqw var(--glow), 0 0 4cqw var(--glow);
+  }
+  .invite > * { opacity: 0; transform: translateY(3cqw); animation: fade-up 1.4s ease-out forwards; }
+  .invite > :nth-child(1) { animation-delay: .3s; }
+  .invite > :nth-child(2) { animation-delay: .6s; }
+  .invite > :nth-child(3) { animation-delay: .9s; }
+  .invite > :nth-child(4) { animation-delay: 1.4s; }
+  @keyframes fade-up { to { opacity: 1; transform: none; } }
+
+  .invite__title { font-family: var(--font-title); font-size: var(--size-title); font-weight: 400; line-height: 1.4; }
+  .invite__date  { font-family: var(--font-body);  font-size: var(--size-date);  letter-spacing: .08em; direction: ltr; margin-top: 1cqw; }
+  .invite__names { font-family: var(--font-names); font-weight: 400; margin-top: 4cqw; line-height: 1.15; }
+  .invite__name  { display: block; font-size: var(--size-names); }
+  .invite__amp   { display: block; font-size: var(--size-amp); line-height: 1.1; opacity: .9; }
+
+  /* ================= اسحب للأسفل ================= */
+  .scroll {
+    margin-top: 6cqw;
+    display: flex; flex-direction: column; align-items: center; gap: 1cqw;
+    color: var(--text-color);
+    text-decoration: none;
+    font-family: var(--font-title);
+    font-size: var(--size-scroll);
+    text-shadow: 0 0 1.6cqw var(--glow), 0 0 4cqw var(--glow);
+  }
+  .scroll svg { width: 6cqw; height: 6cqw; animation: bob 2.2s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(1.6cqw); } }
+
+  /* ================= أمور تقنية ================= */
+  @media (prefers-reduced-motion: reduce) {
+    .flower, .invite > * { animation: none !important; opacity: 1 !important; transform: none !important; }
+    .scroll svg { animation: none; }
+  }
+
+
+
+  /* ==========================================================
+     الأقسام تحت الهيرو
+     ========================================================== */
+  :root {
+    --col: min(100vw, calc(100svh * 0.625));        /* نفس عرض الهيرو */
+    --u: calc(var(--col) / 100);                    /* وحدة = 1% من عرض الهيرو */
+    --font-text: "Amiri", "Aref Ruqaa", serif;      /* الفقرات والنصوص العادية */
+    --font-num:  "Cormorant Garamond", "Amiri", serif; /* الأرقام (إنجليزي) */
+
+    --gold: #9b6316;        /* لون العناوين والأرقام الذهبي */
+    --ink:  #73523f;        /* لون النصوص الرمادي-بني */
+    --rose: #7a1226;        /* لون زر الإيقاف */
+    --tl-dir: rtl;          /* اتجاه البرنامج: rtl = الوقت يمين، ltr = الوقت يسار (مثل الصورة) */
+  }
+
+  .hero-wrap { position: relative; width: var(--col); margin-inline: auto; overflow-x: clip; }
+  .hero-wrap .hero { width: 100%; margin: 0; }
+  .sheet { position: relative; z-index: 5; width: var(--col); margin-inline: auto; }
+
+  /* ----- الورق ----- */
+  :root { --tone-light: #ffdfcf; --tone-normal: #ffd3be; --tone-dark: #fbc7b2; --tone-darkest: #f8bda8; }
+  .sec {
+    --paper: var(--tone-normal); --sepb: 1;
+    --c-mid: var(--paper);
+    --c-top: color-mix(in srgb, var(--paper) 98%, #fff);
+    --c-bot: var(--paper);
+    position: relative; isolation: isolate; container-type: inline-size;
+    text-align: center; color: var(--ink);
+    background: var(--paper);
+    background: linear-gradient(180deg, var(--c-top) 0, var(--c-mid) 12cqw, var(--c-mid) 62%, var(--c-bot) 100%);
+  }
+  /* درجات افتراضية لكل قسم (بتتغير من content.js ← sections) */
+  #next { z-index: 1; } #countdown { z-index: 2; } #schedule { z-index: 3; } #location { z-index: 4; }
+  #map { z-index: 5; } #story { z-index: 6; } #rsvp { z-index: 7; } #closing { z-index: 8; }
+  /* كل الأقسام بلون الورق العادي (--tone-normal). لتغيير قسم: sections بملف content.js */
+  .sec::before { /* بقع ألوان مائية خفيفة */
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(60% 22% at 18% 26%, rgba(255,232,214,.38), transparent 70%),
+      radial-gradient(55% 20% at 84% 58%, rgba(244,184,160,.20), transparent 70%),
+      radial-gradient(70% 18% at 40% 88%, rgba(255,226,206,.28), transparent 70%);
+  }
+  .sec::after { /* ملمس الورق */
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .32; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .36 0 0 0 0 .28 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .sec__in { position: relative; z-index: 2; }
+
+
+  /* حافة الورق الممزق — صور مقصوصة من تصميمك، نفس الحافة تنتهي فيها الأقسام */
+  .sep { position: absolute; left: 0; top: 0; width: 100%; height: auto; z-index: 4; pointer-events: none; user-select: none;
+         transform: translateY(calc(-100% + 2.2cqw)); filter: brightness(var(--sepb, 1)) drop-shadow(0 -.3cqw .6cqw rgba(120,60,40,.13)); }
+
+  /* ----- نصوص مشتركة ----- */
+  .script { font-family: var(--font-title); font-weight: 400; color: var(--gold); line-height: 1.5; }
+  .serif  { font-family: var(--font-text); color: var(--ink); }
+  .h2 { font-size: 9.6cqw; }
+
+  /* ----- ظهور تدريجي ----- */
+  .reveal { opacity: 0; transform: translateY(5cqw); filter: blur(6px); transition: opacity 1.2s ease, transform 1.2s cubic-bezier(.2,.7,.2,1), filter 1.2s ease; transition-delay: var(--d, 0s); will-change: opacity, transform; }
+  .reveal.in { opacity: 1; transform: none; filter: none; }
+  .reveal.zoom { transform: scale(.94); }
+  .reveal.zoom.in { transform: none; }
+
+  /* ----- 1) الدعوة ----- */
+  #next .sec__in { padding: 13.5cqw 8cqw 12cqw; }
+  .inv__names { font-size: 10.4cqw; }
+  .inv__sub   { font-size: 9.2cqw; margin-top: 1.5cqw; }
+  .inv__text  { font-size: 4.2cqw; line-height: 1.8; max-width: 76cqw; margin: 9.5cqw auto 0; }
+
+  /* ----- 2) العد التنازلي ----- */
+  #countdown .sec__in { padding: 8.5cqw 3cqw 7.5cqw; }
+  .count { display: flex; justify-content: center; align-items: flex-start; gap: 1.8cqw; margin-top: 4.5cqw; direction: ltr; }
+  .count__unit { display: flex; flex-direction: column; align-items: center; min-width: 15cqw; }
+  .num { position: relative; display: inline-block; overflow: hidden; height: 1.12em; font-family: var(--font-num); font-weight: 500; font-size: 10.8cqw; line-height: 1.12; color: var(--gold); font-variant-numeric: lining-nums tabular-nums; }
+  .num .sz { visibility: hidden; }
+  .num .d  { position: absolute; inset: 0; display: block; text-align: center; }
+  .num .d.in  { animation: roll-in  .6s cubic-bezier(.22,.9,.3,1) both; }
+  .num .d.out { animation: roll-out .6s cubic-bezier(.6,0,.4,1) both; }
+  @keyframes roll-in  { from { transform: translateY(70%);  opacity: 0; filter: blur(3px); } to { transform: none; opacity: 1; filter: none; } }
+  @keyframes roll-out { from { transform: none; opacity: 1; } to { transform: translateY(-70%); opacity: 0; filter: blur(3px); } }
+  .count__sep { font-family: var(--font-num); font-weight: 500; font-size: 9.6cqw; line-height: 1.2; color: var(--gold); padding-top: .6cqw; }
+  .count__label { margin-top: 1.4cqw; font-family: var(--font-text); font-size: 3.8cqw; color: var(--ink); }
+
+  /* ----- 3) برنامج الحفل ----- */
+  #schedule .sec__in { padding: 8cqw 6cqw 10cqw; }
+  .titlebar { display: flex; align-items: center; justify-content: center; gap: 4cqw; }
+  .titlebar img { width: 14.8cqw; height: auto; flex: none; }
+  .titlebar .h2 { white-space: nowrap; }
+
+  .timeline { position: relative; margin: 2.6cqw 0 0; }
+  .timeline::before { content: ""; position: absolute; left: 50%; top: 7.5cqw; bottom: -6cqw; width: .22cqw; transform: translateX(-50%);
+    background: linear-gradient(180deg, var(--gold) 0, var(--gold) calc(100% - 13.5cqw), transparent 100%); }
+  .tl-item { display: grid; grid-template-columns: 1fr 13cqw 1fr; align-items: center; height: 15cqw; direction: var(--tl-dir); }
+  .tl-time  { text-align: end; padding-inline-end: 5.5cqw; font-family: var(--font-num), var(--font-text); font-weight: 500; font-size: 5.8cqw; color: var(--ink); line-height: 1.2; }
+  .tl-event { text-align: start; padding-inline-start: 7.5cqw; font-family: var(--font-text); font-size: 4.3cqw; line-height: 1.35; color: var(--ink); }
+  .tl-dot { justify-self: center; position: relative; z-index: 1; width: 1.7cqw; height: 1.7cqw; background: var(--gold); transform: rotate(45deg) scaleY(1.22); }
+  .rose { position: absolute; left: 50%; top: 0; z-index: 2; width: 11.5cqw; margin-left: -5.75cqw; transform: translate3d(0, calc(var(--y, 7.5cqw) - 50%), 0); filter: drop-shadow(0 1cqw 1.1cqw rgba(90,10,25,.32)); will-change: transform; pointer-events: none; }
+  .rose img { display: block; width: 100%; height: auto; }
+
+  /* ----- 4) الموقع ----- */
+  #location .sec__in { padding: 9cqw 6cqw 4cqw; }
+  .loc__orn { display: block; width: 17.6cqw; height: auto; margin: 2.6cqw auto 0; }
+  .loc__pin { display: block; width: 3.6cqw; height: auto; margin: 4.6cqw auto 0; }
+  .loc__name { font-family: var(--font-text); font-size: 5.4cqw; color: var(--ink); margin-top: 2.2cqw; line-height: 1.3; }
+  .loc__date { white-space: pre-wrap; font-family: var(--font-num), var(--font-text); font-size: 3.9cqw; color: var(--ink); margin-top: 2.6cqw; line-height: 1.5; }
+  .loc__date b { font-weight: 500; }
+  .loc__addr { font-family: var(--font-text); font-size: 3.6cqw; color: var(--ink); max-width: 72cqw; margin: 5cqw auto 0; line-height: 1.65; }
+  .loc__img { display: block; width: 97cqw; max-width: none; height: auto; margin: 5.5cqw auto 0; position: relative; left: 0; }
+
+  /* بتلات عائمة بقسم الموقع */
+  .fl { position: absolute; z-index: 3; width: var(--w, 8.5cqw); left: var(--x); top: var(--y); pointer-events: none; animation: floaty var(--t, 7s) ease-in-out var(--dl, 0s) infinite alternate; }
+  .fl svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 .7cqw .8cqw rgba(140,80,40,.22)); }
+  @keyframes floaty {
+    0%   { transform: translate3d(0, 0, 0) rotate(var(--r0, -8deg)); }
+    50%  { transform: translate3d(1.6cqw, -2.4cqw, 0) rotate(calc(var(--r0, -8deg) + 9deg)); }
+    100% { transform: translate3d(-1.2cqw, -4cqw, 0) rotate(calc(var(--r0, -8deg) + 18deg)); }
+  }
+
+  /* ----- بتلات تتناثر على الشاشة أثناء التمرير ----- */
+  .fall { position: fixed; z-index: 30; top: 0; left: 50%; width: var(--col); height: 100svh; transform: translateX(-50%); overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
+  .fall.on { opacity: 1; }
+  .fall .p { position: absolute; top: 0; left: var(--x); width: calc(var(--col) * var(--s)); animation: fall var(--t) linear var(--dl) infinite; }
+  .fall .p svg { display: block; width: 100%; height: auto; opacity: .88; filter: drop-shadow(0 .4cqw .5cqw rgba(140,80,40,.18)); animation: sway var(--ts) ease-in-out var(--dl) infinite alternate; }
+  @keyframes fall { from { transform: translate3d(0, -12svh, 0); } to { transform: translate3d(var(--dx), 112svh, 0); } }
+  @keyframes sway { from { transform: translateX(-70%) rotateZ(-28deg) rotateX(0deg); } to { transform: translateX(70%) rotateZ(34deg) rotateX(62deg); } }
+
+  /* ----- زر إيقاف/تشغيل الحركة ----- */
+  .toggle { position: fixed; z-index: 50; bottom: max(16px, env(safe-area-inset-bottom)); right: max(14px, calc((100vw - var(--col)) / 2 + 14px)); width: 52px; height: 52px; border: 0; border-radius: 50%; background: var(--rose); color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 14px rgba(70,10,20,.35); transition: transform .2s; }
+  .toggle:active { transform: scale(.94); }
+  .toggle svg { width: 20px; height: 20px; }
+    .is-playing .toggle .i-play  { display: none; }
+  .is-playing .toggle .i-pause { display: block; }
+  .toggle .i-pause { display: none; }
+  .toggle .i-play  { display: block; }
+  .toggle::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--rose); opacity: 0; pointer-events: none; }
+  .is-playing .toggle::after { animation: ring 2.6s ease-out infinite; }
+  @keyframes ring { 0% { transform: scale(.9); opacity: .55; } 100% { transform: scale(1.35); opacity: 0; } }
+
+
+  /* ==========================================================
+     أقسام إضافية: الخريطة / قصتنا / تأكيد الحضور / الخاتمة
+     ========================================================== */
+  html { scroll-behavior: smooth; }
+  .st-year, .stepper output, .closing__date, .tl-time, .loc__date { font-variant-numeric: lining-nums; }
+  .sep.flip { transform: translateY(calc(-100% + 2.2cqw)) scaleX(-1); }
+
+  /* ----- أزرار ----- */
+  .btns { display: flex; flex-direction: column; align-items: center; gap: 3cqw; margin-top: 7cqw; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 2cqw; min-width: 58cqw; padding: 3cqw 7cqw; border: .3cqw solid var(--gold); border-radius: 99cqw; background: transparent; color: var(--gold); font-family: var(--font-text); font-size: 4.3cqw; line-height: 1.3; text-decoration: none; cursor: pointer; transition: background .3s, color .3s, transform .2s, box-shadow .3s; }
+  .btn[hidden] { display: none; }
+  .btn:hover { background: rgba(155,99,22,.1); }
+  .btn:active { transform: scale(.97); }
+  .btn svg { width: 4.6cqw; height: 4.6cqw; flex: none; }
+  .btn--solid { background: linear-gradient(180deg, #b27c26, #8e5a12); color: #fff4e4; border-color: #8e5a12; box-shadow: 0 1.6cqw 3.4cqw rgba(110,66,10,.28); }
+  .btn--solid:hover { background: linear-gradient(180deg, #bb842c, #946014); }
+
+  /* ----- الخريطة ----- */
+  #map .sec__in { padding: 11cqw 7cqw 13cqw; }
+  .map__lead { font-size: 4cqw; line-height: 1.8; max-width: 70cqw; margin: 4cqw auto 0; }
+  .mapcard { position: relative; width: 84cqw; max-width: 100%; aspect-ratio: 16 / 11; margin: 7cqw auto 0; padding: 1.5cqw; border: .3cqw solid var(--gold); border-radius: 3.4cqw; background: linear-gradient(180deg, #fbe7d8, #f4cfb8); box-shadow: 0 2.4cqw 5cqw rgba(120,60,40,.2); }
+  .mapcard__in { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 2.2cqw; background: #f6d9c6; }
+  .mapcard svg, .mapcard iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .mapcard iframe { filter: sepia(.28) saturate(.9) hue-rotate(-8deg) brightness(1.02); }
+  .pin-drop { animation: pin-bob 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes pin-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  .pin-ring { transform-box: fill-box; transform-origin: center; animation: pin-ring 2.4s ease-out infinite; }
+  @keyframes pin-ring { 0% { transform: scale(.4); opacity: .7; } 100% { transform: scale(2.2); opacity: 0; } }
+  .route { animation: dash 1.6s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -16; } }
+
+  /* ----- قصتنا ----- */
+  #story .sec__in { padding: 11cqw 6cqw 8cqw; }
+  .story__lead { font-size: 4.2cqw; line-height: 1.8; max-width: 70cqw; margin: 3cqw auto 0; }
+  .story { position: relative; margin-top: 11cqw; padding-bottom: 2cqw; }
+  .story::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: .22cqw; transform: translateX(-50%); background: linear-gradient(180deg, transparent, var(--gold) 4%, var(--gold) 92%, transparent); }
+  .st-item { position: relative; padding-top: 7cqw; margin-bottom: 13cqw; }
+  .st-item:last-child { margin-bottom: 4cqw; }
+  .st-dot { position: absolute; left: 50%; top: 0; width: 2.2cqw; height: 2.2cqw; margin-left: -1.1cqw; background: var(--gold); transform: rotate(45deg) scaleY(1.2); box-shadow: 0 0 0 1.2cqw var(--paper); }
+  .st-photo { position: relative; width: 66cqw; margin: 0 auto; padding: 1.8cqw; border: .3cqw solid var(--gold); border-radius: 33cqw 33cqw 2.4cqw 2.4cqw; background: linear-gradient(180deg, #fbe7d8, #f3cbb2); box-shadow: 0 2.6cqw 5cqw rgba(120,60,40,.22); overflow: hidden; }
+  .st-photo img { display: block; width: 100%; aspect-ratio: 1 / 1.04; object-fit: cover; border-radius: 31.4cqw 31.4cqw .8cqw .8cqw; filter: sepia(.16) saturate(1.02) brightness(1.02); transform: scale(1.14); transition: transform 2.4s cubic-bezier(.2,.7,.2,1); }
+  .st-photo.in img { transform: scale(1); }
+  .st-photo::after { content: ""; position: absolute; inset: 1.8cqw; border-radius: 31.4cqw 31.4cqw .8cqw .8cqw; background: linear-gradient(180deg, rgba(255,214,190,.18), rgba(255,200,170,.12)); pointer-events: none; }
+  .st-year { font-family: var(--font-num); font-weight: 500; font-size: 4.6cqw; color: var(--gold); margin-top: 6cqw; letter-spacing: .12em; }
+  .st-title { font-size: 7.6cqw; margin-top: 1cqw; }
+  .st-text { font-size: 4cqw; line-height: 1.8; max-width: 66cqw; margin: 2cqw auto 0; }
+
+  /* ----- تأكيد الحضور ----- */
+  #rsvp .sec__in { padding: 11cqw 7cqw 13cqw; }
+  .rsvp__lead { font-size: 4.1cqw; line-height: 1.8; max-width: 72cqw; margin: 4cqw auto 0; }
+  .rsvp { display: grid; gap: 5.4cqw; margin: 8cqw auto 0; max-width: 84cqw; text-align: start; }
+  .field { display: grid; gap: 1.6cqw; }
+  .field > span, .field__label { font-family: var(--font-text); font-size: 3.8cqw; color: var(--ink); }
+  .rsvp input[type=text], .rsvp textarea { width: 100%; padding: 3cqw 3.4cqw; border: .26cqw solid rgba(155,99,22,.5); border-radius: 2.4cqw; background: rgba(255,246,238,.6); color: var(--ink); font-family: var(--font-text); font-size: 4.3cqw; outline: none; transition: border-color .25s, box-shadow .25s, background .25s; resize: none; }
+  .rsvp input[type=text]:focus, .rsvp textarea:focus { border-color: var(--gold); background: rgba(255,250,245,.85); box-shadow: 0 0 0 1cqw rgba(155,99,22,.12); }
+  .rsvp .invalid { border-color: #a5301f !important; animation: shake .4s; }
+  @keyframes shake { 20%,60% { transform: translateX(-1.2cqw); } 40%,80% { transform: translateX(1.2cqw); } }
+  .choice { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4cqw; }
+  .choice label { position: relative; cursor: pointer; }
+  .choice input { position: absolute; opacity: 0; inset: 0; }
+  .choice span { display: block; padding: 2.8cqw 1cqw; text-align: center; border: .28cqw solid var(--gold); border-radius: 99cqw; color: var(--gold); font-family: var(--font-text); font-size: 4cqw; transition: background .3s, color .3s, box-shadow .3s; }
+  .choice input:checked + span { background: var(--gold); color: #fff4e4; box-shadow: 0 1.2cqw 2.6cqw rgba(110,66,10,.25); }
+  .choice input:focus-visible + span { outline: .4cqw solid rgba(155,99,22,.5); outline-offset: .4cqw; }
+  .guests { display: flex; align-items: center; justify-content: space-between; transition: opacity .3s, max-height .4s; }
+  .guests.off { opacity: 0; pointer-events: none; max-height: 0; overflow: hidden; margin-block: -2.7cqw; }
+  .stepper { display: flex; align-items: center; gap: 4cqw; direction: ltr; }
+  .stepper button { width: 9.6cqw; height: 9.6cqw; border-radius: 50%; border: .28cqw solid var(--gold); background: transparent; color: var(--gold); font-size: 5.6cqw; line-height: 1; cursor: pointer; transition: background .25s, transform .15s; }
+  .stepper button:hover { background: rgba(155,99,22,.12); }
+  .stepper button:active { transform: scale(.9); }
+  .stepper output { min-width: 8cqw; text-align: center; font-family: var(--font-num); font-weight: 500; font-size: 7cqw; color: var(--gold); }
+  .rsvp .btn { justify-self: center; margin-top: 1cqw; }
+  .rsvp__note { min-height: 5cqw; text-align: center; font-family: var(--font-text); font-size: 3.8cqw; color: var(--ink); line-height: 1.6; }
+  .rsvp__note.err { color: #a5301f; }
+
+  /* ----- الخاتمة ----- */
+  #closing { overflow: visible; }
+  #closing .sec__in { padding: 19cqw 8cqw 58cqw; }
+  .closing__thanks { font-size: 12cqw; line-height: 1.4; }
+  .closing__text { font-size: 4.3cqw; line-height: 1.8; max-width: 70cqw; margin: 4cqw auto 0; }
+  .closing__names { font-size: 9cqw; margin-top: 8cqw; }
+  .closing__date { font-family: var(--font-num); font-weight: 500; font-size: 5cqw; color: var(--ink); letter-spacing: .14em; margin-top: 1cqw; direction: ltr; }
+  .toTop { display: inline-flex; flex-direction: column; align-items: center; gap: 1cqw; margin-top: 8cqw; color: var(--gold); text-decoration: none; font-family: var(--font-text); font-size: 3.8cqw; }
+  .toTop svg { width: 6cqw; height: 6cqw; animation: bob-up 2.2s ease-in-out infinite; }
+  @keyframes bob-up { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.4cqw); } }
+  .closing__flowers { position: absolute; inset: 0; overflow: hidden; z-index: 1; pointer-events: none; }
+  .cf { position: absolute; bottom: calc(var(--u) * -26); width: calc(var(--u) * 50); height: auto; opacity: 0; will-change: transform, opacity; }
+  .cf--l { left: calc(var(--u) * -8);  transform-origin: 20% 100%; }
+  .cf--r { right: calc(var(--u) * -2); transform-origin: 80% 100%; }
+  .rise.in .cf--l { animation: rise-left  2.2s cubic-bezier(.22,.8,.3,1) forwards, sway-left  7s ease-in-out 2.2s infinite; }
+  .rise.in .cf--r { animation: rise-right 2.2s cubic-bezier(.22,.8,.3,1) .2s forwards, sway-right 8s ease-in-out 2.4s infinite; }
+
+  /* بتلات تتطاير عند إرسال التأكيد */
+  .bp { position: fixed; z-index: 60; width: 26px; pointer-events: none; animation: burst 1.9s cubic-bezier(.2,.7,.3,1) forwards; }
+  .bp svg { display: block; width: 100%; height: auto; }
+  @keyframes burst {
+    0%   { opacity: 0; transform: translate(0,0) scale(.3) rotate(0); }
+    12%  { opacity: 1; }
+    60%  { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(1) rotate(calc(var(--r) * .6)); }
+    100% { opacity: 0; transform: translate(calc(var(--dx) * 1.2), calc(var(--dy) + 90px)) scale(.9) rotate(var(--r)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1 !important; transform: none !important; filter: none !important; transition: none; }
+    .fall, .fl, .bp { display: none; }
+    .cf { opacity: 1 !important; }
+    .st-photo img { transform: none; transition: none; }
+    .num .d.in, .num .d.out { animation: none; }
+  }
+</style>
+</head>
+
+<body>
+
+<!-- ===== الظرف: بيغطي الصفحة لحد ما يفتح ===== -->
+<div id="intro" role="dialog" aria-label="دعوة زفاف">
+  <div class="env" id="i-env">
+    <img id="i-poster" src="assets/intro/closed.webp" alt="" fetchpriority="high">
+    <canvas id="i-scene" role="img" aria-label="ظرف عنابي مزخرف"></canvas>
+    <div class="layer gold" id="i-gold"></div>
+    <div class="rays" id="i-rays"></div>
+    <div class="light" id="i-light"></div>
+    <canvas id="i-fx"></canvas>
+    <div class="seal" id="i-seal">
+      <div class="halo" id="i-halo"></div>
+      <img id="i-seal1" src="assets/intro/seal.webp" alt="">
+      <img id="i-seal2" src="assets/intro/seal-end.webp" alt="" style="opacity:0">
+      <canvas id="i-ring"></canvas>
+    </div>
+    <button id="i-btn" type="button" aria-label="افتح الدعوة"></button>
+  </div>
+  <div id="i-bloom"></div>
+  <div id="i-flash"></div>
+</div>
+
+<div class="hero-wrap">
+<section class="hero" id="top">
+
+  <!-- فيديو البحيرة والبجع (حلقة متكررة بدون صوت) -->
+  <video class="hero__video" autoplay muted loop playsinline preload="auto" poster="assets/poster.webp" aria-hidden="true">
+    <source src="assets/lake.webm" type="video/webm">
+    <source src="assets/lake.mp4"  type="video/mp4">
+  </video>
+
+  <!-- ============================================================
+       (2) النص — هون بتعدّل الكتابة. غيّر الكلمات بين الوسوم بس.
+       ============================================================ -->
+  <div class="invite">
+    <p class="invite__title" data-t="hero.title"></p>
+    <p class="invite__date" data-t="hero.date"></p>
+    <h1 class="invite__names">
+      <span class="invite__name" data-t="hero.name1"></span>
+      <span class="invite__amp" data-t="hero.amp"></span>
+      <span class="invite__name" data-t="hero.name2"></span>
+    </h1>
+    <a class="scroll" href="#next">
+      <span data-t="hero.scroll"></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+    </a>
+  </div>
+</section>
+
+  <!-- الزهور: واحدة يسار تحت وواحدة يمين تحت — بتكمّل نزولها لقسم الدعوة -->
+  <img class="flower flower--left"  src="assets/flower-left.webp"  alt="" aria-hidden="true">
+  <img class="flower flower--right" src="assets/flower-right.webp" alt="" aria-hidden="true">
+</div>
+
+<!-- ============================================================
+     (3) الأقسام تحت الهيرو — النصوص هون قابلة للتعديل.
+     غيّر الكلمات بين الوسوم فقط. تاريخ العد التنازلي بالسكربت تحت.
+     ============================================================ -->
+<main class="sheet">
+
+  <!-- ===== 1) الدعوة ===== -->
+  <section class="sec" id="next">
+    <img class="sep" src="assets/sep-hero.webp" alt="" aria-hidden="true">
+    <div class="sec__in">
+      <h2 class="script inv__names reveal" data-t="invite.names"></h2>
+      <p class="script inv__sub reveal" style="--d:.2s" data-t="invite.sub"></p>
+      <p class="serif inv__text reveal" style="--d:.45s" data-t="invite.text"></p>
+    </div>
+  </section>
+
+  <!-- ===== 2) العد التنازلي ===== -->
+  <section class="sec" id="countdown">
+    <img class="sep" src="assets/sep-1.webp" alt="" aria-hidden="true">
+    <div class="sec__in">
+      <h2 class="script h2 reveal" data-t="countdown.title"></h2>
+      <div class="count reveal" style="--d:.25s" role="timer" aria-live="off">
+        <div class="count__unit"><span class="num" data-unit="days"><span class="sz">00</span></span><span class="count__label" data-t="countdown.days"></span></div>
+        <span class="count__sep">:</span>
+        <div class="count__unit"><span class="num" data-unit="hours"><span class="sz">00</span></span><span class="count__label" data-t="countdown.hours"></span></div>
+        <span class="count__sep">:</span>
+        <div class="count__unit"><span class="num" data-unit="minutes"><span class="sz">00</span></span><span class="count__label" data-t="countdown.minutes"></span></div>
+        <span class="count__sep">:</span>
+        <div class="count__unit"><span class="num" data-unit="seconds"><span class="sz">00</span></span><span class="count__label" data-t="countdown.seconds"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 3) برنامج الحفل ===== -->
+  <section class="sec" id="schedule">
+    <img class="sep" src="assets/sep-2.webp" alt="" aria-hidden="true">
+    <div class="sec__in">
+      <div class="titlebar reveal">
+        <img src="assets/flourish-l.webp" alt="" aria-hidden="true">
+        <h2 class="script h2" data-t="schedule.title"></h2>
+        <img src="assets/flourish-r.webp" alt="" aria-hidden="true">
+      </div>
+
+      <!-- فقرات البرنامج بتنعمل تلقائياً من ملف content.js -->
+      <div class="timeline" role="list" id="timeline">
+        <div class="rose" aria-hidden="true"><img src="assets/rose.webp" alt=""></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4) الموقع ===== -->
+  <section class="sec" id="location">
+    <img class="sep" src="assets/sep-3.webp" alt="" aria-hidden="true">
+
+    <!-- بتلات عائمة (مواضعها متل التصميم) -->
+    <i class="fl" style="--x:17%;--y:21cqw;--w:9cqw;--r0:-14deg;--t:7s"  aria-hidden="true"><svg viewBox="0 0 120 72"><use href="#petal"/></svg></i>
+    <i class="fl" style="--x:84%;--y:15cqw;--w:7.6cqw;--r0:12deg;--t:8.5s;--dl:-2s" aria-hidden="true"><svg viewBox="0 0 120 72"><use href="#petal"/></svg></i>
+    <i class="fl" style="--x:4%;--y:38cqw;--w:7cqw;--r0:62deg;--t:9s;--dl:-4s" aria-hidden="true"><svg viewBox="0 0 120 72"><use href="#petal"/></svg></i>
+    <i class="fl" style="--x:87%;--y:46cqw;--w:8.6cqw;--r0:-34deg;--t:7.6s;--dl:-1s" aria-hidden="true"><svg viewBox="0 0 120 72"><use href="#petal"/></svg></i>
+
+    <div class="sec__in">
+      <h2 class="script h2 reveal" data-t="location.title"></h2>
+      <img class="loc__orn reveal" src="assets/ornament.webp" alt="" aria-hidden="true" style="--d:.1s">
+      <img class="loc__pin reveal" src="assets/pin.webp" alt="" aria-hidden="true" style="--d:.2s">
+      <p class="loc__name reveal" style="--d:.3s" data-t="location.name"></p>
+      <p class="loc__date reveal" style="--d:.4s" data-t="location.date"></p>
+      <p class="loc__addr reveal" style="--d:.5s" data-t="location.address"></p>
+      <img class="loc__img reveal zoom" src="assets/venue.webp" alt="" style="--d:.6s" data-src="location.image">
+    </div>
+  </section>
+
+  <!-- ===== 5) الخريطة ===== -->
+  <section class="sec" id="map">
+    <img class="sep flip" src="assets/sep-1.webp" alt="" aria-hidden="true">
+    <div class="sec__in">
+      <h2 class="script h2 reveal" data-t="map.title"></h2>
+      <img class="loc__orn reveal" src="assets/ornament.webp" alt="" aria-hidden="true" style="--d:.1s">
+      <p class="serif map__lead reveal" style="--d:.2s" data-t="map.lead"></p>
+
+      <div class="mapcard reveal zoom" style="--d:.3s">
+        <div class="mapcard__in" id="mapBox">
+          <!-- رسمة خريطة بسيطة بنفس ستايل الموقع (بتتبدّل بخريطة جوجل الحقيقية لما تحط الإحداثيات بالسكربت) -->
+          <svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="320" height="220" fill="#f6d9c6"/>
+            <path d="M-10 150 C40 130 70 175 120 160 C170 145 200 190 330 170 L330 230 L-10 230 Z" fill="#dde0dc" opacity=".75"/>
+            <path d="M200 -10 C215 30 260 40 270 80 C280 120 330 110 340 140 L340 -10 Z" fill="#e6dfb8" opacity=".7"/>
+            <path d="M20 20 C50 8 80 14 96 40 C86 62 50 70 24 56 Z" fill="#e6dfb8" opacity=".7"/>
+            <g fill="none" stroke="#fff1e6" stroke-linecap="round">
+              <path d="M-10 70 C60 60 120 90 200 70 S300 60 340 80" stroke-width="9"/>
+              <path d="M90 -10 C100 50 80 110 110 230" stroke-width="9"/>
+              <path d="M240 -10 C230 60 250 120 235 230" stroke-width="7"/>
+              <path d="M-10 118 C70 112 150 130 330 112" stroke-width="5"/>
+              <path d="M150 30 C170 70 160 130 190 230" stroke-width="5"/>
+            </g>
+            <path class="route" d="M18 196 C70 150 110 128 150 112 C185 98 200 90 206 84" fill="none" stroke="#9b6316" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 5" opacity=".85"/>
+            <ellipse cx="206" cy="100" rx="9" ry="3.4" fill="#7a4a10" opacity=".25"/>
+            <circle class="pin-ring" cx="206" cy="100" r="9" fill="none" stroke="#9b6316" stroke-width="1.6"/>
+            <g class="pin-drop">
+              <path d="M206 100 C192 82 190 74 190 68 A16 16 0 0 1 222 68 C222 74 220 82 206 100 Z" fill="#9b6316"/>
+              <circle cx="206" cy="68" r="6.4" fill="#fff0de"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="btns reveal" style="--d:.45s">
+        <a class="btn btn--solid" id="mapLink" href="https://maps.app.goo.gl/CMVPPnmdrDXGhDkp6?g_st=it" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>
+          <span data-t="map.button"></span>
+        </a>
+        <a class="btn" id="wazeLink" href="#" target="_blank" rel="noopener" hidden data-t="map.waze"></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 6) قصتنا ===== -->
+  <section class="sec" id="story">
+    <img class="sep" src="assets/sep-2.webp" alt="" aria-hidden="true">
+    <div class="sec__in">
+      <div class="titlebar reveal">
+        <img src="assets/flourish-l.webp" alt="" aria-hidden="true">
+        <h2 class="script h2" data-t="story.title"></h2>
+        <img src="assets/flourish-r.webp" alt="" aria-hidden="true">
+      </div>
+      <p class="serif story__lead reveal" style="--d:.15s" data-t="story.lead"></p>
+
+      <!-- المحطات بتنعمل تلقائياً من ملف content.js -->
+      <div class="story" id="storyList"></div>
+    </div>
+  </section>
+
+  <!-- ===== 7) تأكيد الحضور ===== -->
+  <section class="sec" id="rsvp">
+    <img class="sep flip" src="assets/sep-3.webp" alt="" aria-hidden="true">
+    <div class="sec__in">
+      <h2 class="script h2 reveal" data-t="rsvp.title"></h2>
+      <img class="loc__orn reveal" src="assets/ornament.webp" alt="" aria-hidden="true" style="--d:.1s">
+      <p class="serif rsvp__lead reveal" style="--d:.2s" data-t="rsvp.lead"></p>
+
+      <form class="rsvp reveal" id="rsvpForm" novalidate style="--d:.3s">
+        <label class="field"><span data-t="rsvp.nameLabel"></span><input type="text" name="name" autocomplete="name" required></label>
+
+        <div class="field">
+          <span class="field__label" data-t="rsvp.attLabel"></span>
+          <div class="choice" role="radiogroup">
+            <label><input type="radio" name="att" value="yes" checked><span data-t="rsvp.yes"></span></label>
+            <label><input type="radio" name="att" value="no"><span data-t="rsvp.no"></span></label>
+          </div>
+        </div>
+
+        <div class="field guests" id="guestsRow">
+          <span class="field__label" data-t="rsvp.guestsLabel"></span>
+          <div class="stepper"><button type="button" data-step="-1" aria-label="أقل">−</button><output id="gcount">1</output><button type="button" data-step="1" aria-label="أكثر">+</button></div>
+        </div>
+
+        <label class="field"><span data-t="rsvp.msgLabel"></span><textarea name="msg" rows="3"></textarea></label>
+
+        <button class="btn btn--solid" type="submit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>
+          <span data-t="rsvp.button"></span>
+        </button>
+        <p class="rsvp__note" id="rsvpNote" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== 8) الخاتمة ===== -->
+  <section class="sec" id="closing">
+    <img class="sep" src="assets/sep-hero.webp" alt="" aria-hidden="true">
+    <div class="closing__flowers rise" aria-hidden="true">
+      <img class="cf cf--l" src="assets/flower-left.webp"  alt="">
+      <img class="cf cf--r" src="assets/flower-right.webp" alt="">
+    </div>
+    <div class="sec__in">
+      <p class="script closing__thanks reveal" data-t="closing.thanks"></p>
+      <p class="serif closing__text reveal" style="--d:.2s" data-t="closing.text"></p>
+      <p class="script closing__names reveal" style="--d:.4s" data-t="closing.names"></p>
+      <p class="closing__date reveal" style="--d:.55s" data-t="closing.date"></p>
+      <a class="toTop reveal" href="#top" style="--d:.7s">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>
+        <span data-t="closing.toTop"></span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<!-- بتلات تتناثر أثناء التمرير -->
+<div class="fall" aria-hidden="true"></div>
+
+<!-- الموسيقى الخلفية: بدّل الملف assets/music.mp3 بأغنيتك (نفس الاسم) أو غيّر المسار هون -->
+<audio id="bgm" src="assets/music.mp3" loop preload="auto" data-src="music.file"></audio>
+
+<!-- زر تشغيل/إيقاف الموسيقى -->
+<button class="toggle" type="button" aria-label="تشغيل أو إيقاف الموسيقى">
+  <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+  <svg class="i-play"  viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+</button>
+
+<!-- شكل البتلة (مشترك) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="pg" cx="32%" cy="30%" r="80%"><stop offset="0" stop-color="#fff3de"/><stop offset=".55" stop-color="#f6d8ae"/><stop offset="1" stop-color="#e9b983"/></radialGradient>
+    <symbol id="petal" viewBox="0 0 120 72">
+      <path d="M4 42 C12 14 58 -4 117 13 C113 47 62 76 4 42 Z" fill="url(#pg)"/>
+      <path d="M9 41 C42 33 82 24 112 15 M30 36 C38 28 46 22 56 18 M52 31 C62 29 74 25 82 22" fill="none" stroke="#d9a56c" stroke-width="1.1" stroke-linecap="round" opacity=".55"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script src="content.js"></script>
+<script>
+(function () {
+  /* =========================================================
+     إعدادات قابلة للتعديل
+     ========================================================= */
+  var S = window.SITE || {};
+  if (!window.SITE) console.error("content.js لم يُحمَّل: تأكد إنو الملف content.js موجود جنب index.html وإنو ما فيه غلطة كتابة فيه.");
+  function get(path) { return path.split(".").reduce(function (o, k) { return o == null ? o : o[k]; }, S); }
+
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* =========================================================
+     بناء الصفحة من ملف content.js
+     ========================================================= */
+  function mk(tag, cls, text, extra) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (extra) e.style.cssText = extra; return e; }
+  (function render() {
+    if (S.pageTitle) document.title = S.pageTitle;
+    var th = S.theme || {}; for (var k in th) document.documentElement.style.setProperty(k, th[k]);
+
+    // درجة لون كل قسم
+    var sb = { light: 1.05, normal: 1, dark: .97, darkest: .94 };
+    for (var id in (S.sections || {})) {
+      var sec = document.getElementById(id), tone = S.sections[id]; if (!sec || !sb[tone]) continue;
+      sec.style.setProperty("--paper", "var(--tone-" + tone + ")"); sec.style.setProperty("--sepb", sb[tone]);
+    }
+
+    // النصوص
+    $$("[data-t]").forEach(function (el) { var v = get(el.dataset.t); if (v != null) el.textContent = v; });
+    $$("[data-src]").forEach(function (el) { var v = get(el.dataset.src); if (v) el.setAttribute("src", v); });
+
+    // فقرات البرنامج
+    var tl = $("#timeline"), rose0 = tl && $(".rose", tl);
+    if (tl) ((S.schedule && S.schedule.items) || []).forEach(function (it) {
+      var row = mk("div", "tl-item reveal"); row.setAttribute("role", "listitem");
+      row.appendChild(mk("span", "tl-time", it.time)); row.appendChild(mk("i", "tl-dot")); row.appendChild(mk("span", "tl-event", it.event));
+      tl.insertBefore(row, rose0);
+    });
+
+    // محطات القصة
+    var sl = $("#storyList");
+    if (sl) ((S.story && S.story.items) || []).forEach(function (it) {
+      var art = mk("article", "st-item"); art.appendChild(mk("i", "st-dot"));
+      if (it.image) { var fg = mk("figure", "st-photo reveal zoom"), im = document.createElement("img"); im.src = it.image; im.alt = ""; im.loading = "lazy"; fg.appendChild(im); art.appendChild(fg); }
+      art.appendChild(mk("p", "st-year reveal", it.year, "--d:.1s"));
+      art.appendChild(mk("h3", "script st-title reveal", it.title, "--d:.15s"));
+      art.appendChild(mk("p", "serif st-text reveal", it.text, "--d:.25s"));
+      sl.appendChild(art);
+    });
+  })();
+
+  var WEDDING_DATE = get("countdown.date") || "2027-01-01T00:00:00";
+  var FALLING_PETALS = get("settings.petals") != null ? get("settings.petals") : 14;
+  var MUSIC_VOLUME = get("music.volume") != null ? get("music.volume") : 0.6;
+
+  /* ----- ظهور تدريجي لمحتوى كل قسم ----- */
+  var items = $$(".reveal, .rise");
+  if ("IntersectionObserver" in window && !reduce) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: .15, rootMargin: "0px 0px -6% 0px" });
+    items.forEach(function (el) { io.observe(el); });
+  } else { items.forEach(function (el) { el.classList.add("in"); }); }
+
+  /* ----- العد التنازلي (حركة دوران الأرقام) ----- */
+  var target = new Date(WEDDING_DATE).getTime();
+  var cells = {}, shown = {}, live = false;
+  $$(".num").forEach(function (n) {
+    var u = n.dataset.unit, d = document.createElement("span");
+    d.className = "d"; d.textContent = "00"; n.appendChild(d); cells[u] = { box: n, sz: $(".sz", n), cur: d };
+  });
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function values() {
+    var d = Math.max(0, target - Date.now());
+    return { days: Math.floor(d / 864e5), hours: Math.floor(d % 864e5 / 36e5), minutes: Math.floor(d % 36e5 / 6e4), seconds: Math.floor(d % 6e4 / 1e3) };
+  }
+  function setText(u, s) { cells[u].sz.textContent = s; cells[u].cur.textContent = s; shown[u] = s; }
+  function roll(u, s) {
+    var c = cells[u]; if (shown[u] === s) return;
+    c.sz.textContent = s; shown[u] = s;
+    if (reduce) { c.cur.textContent = s; return; }
+    var old = c.cur, nw = document.createElement("span");
+    nw.className = "d in"; nw.textContent = s; old.className = "d out";
+    c.box.appendChild(nw); c.cur = nw;
+    setTimeout(function () { if (old.parentNode) old.parentNode.removeChild(old); }, 700);
+  }
+  function tick() { var v = values(); for (var u in v) roll(u, pad(v[u])); }
+  function countUp() {
+    var v = values(), t0 = performance.now(), dur = 2200;
+    (function step(t) {
+      var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      for (var u in v) setText(u, pad(Math.round(v[u] * e)));
+      if (p < 1) requestAnimationFrame(step); else { live = true; tick(); }
+    })(t0);
+  }
+  var cd = $("#countdown");
+  setInterval(function () { if (live) tick(); }, 1000);
+  if ("IntersectionObserver" in window && !reduce) {
+    var cio = new IntersectionObserver(function (es) {
+      if (es[0].isIntersecting) { cio.disconnect(); setTimeout(countUp, 500); }
+    }, { threshold: .35 });
+    if (cd) cio.observe(cd);
+  } else { live = true; tick(); }
+
+  /* ----- الوردة تنزل على الخط مع التمرير ----- */
+  var tl = $(".timeline"), rose = $(".rose"), dots = $$(".tl-dot");
+  var cur = null, goal = 0, raf = 0;
+  function measure() {
+    if (!dots.length) return;
+    var r = tl.getBoundingClientRect(), a = dots[0].getBoundingClientRect(), b = dots[dots.length - 1].getBoundingClientRect();
+    var y1 = a.top - r.top + a.height / 2, y2 = b.top - r.top + b.height / 2;
+    var p = Math.min(1, Math.max(0, (innerHeight * .6 - (r.top + y1)) / (y2 - y1)));
+    goal = y1 + p * (y2 - y1); if (cur === null) cur = y1;
+  }
+  function loop() {
+    measure();
+    cur += (goal - cur) * (reduce ? 1 : .09);
+    rose.style.setProperty("--y", cur.toFixed(1) + "px");
+    raf = Math.abs(goal - cur) > .25 ? requestAnimationFrame(loop) : 0;
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(loop); }
+  if (tl && rose && dots.length) { addEventListener("scroll", kick, { passive: true }); addEventListener("resize", kick); kick(); }
+
+  /* ----- بتلات تتناثر أثناء التمرير ----- */
+  var fall = $(".fall");
+  if (fall && !reduce) {
+    for (var i = 0; i < FALLING_PETALS; i++) {
+      var p = document.createElement("i"); p.className = "p";
+      p.style.setProperty("--x", (Math.random() * 90).toFixed(1) + "%");
+      p.style.setProperty("--s", (.035 + Math.random() * .035).toFixed(3));
+      p.style.setProperty("--t", (11 + Math.random() * 9).toFixed(1) + "s");
+      p.style.setProperty("--ts", (2.6 + Math.random() * 2.4).toFixed(1) + "s");
+      p.style.setProperty("--dl", (-Math.random() * 20).toFixed(1) + "s");
+      p.style.setProperty("--dx", ((Math.random() - .5) * 26).toFixed(1) + "vw");
+      p.innerHTML = '<svg viewBox="0 0 120 72"><use href="#petal"/></svg>';
+      fall.appendChild(p);
+    }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) { fall.classList.toggle("on", es[0].isIntersecting); }, { threshold: 0, rootMargin: "-25% 0px 0px 0px" }).observe($(".sheet"));
+    } else { fall.classList.add("on"); }
+  }
+
+
+  /* =========================================================
+     الخريطة + تأكيد الحضور
+     ========================================================= */
+  var MAP_URL = get("map.url") || "#", MAP_COORDS = get("map.coords") || "";
+  var RSVP_WHATSAPP = get("rsvp.whatsapp") || "", EVENT_NAMES = get("rsvp.eventName") || "";
+
+  /* ----- الخريطة الحقيقية (بس إذا حطيت الإحداثيات) ----- */
+  (function () {
+    var link = $("#mapLink"); if (link) link.href = MAP_URL;
+    if (!MAP_COORDS) return;
+    var box = $("#mapBox"), svg = box.querySelector("svg"), c = encodeURIComponent(MAP_COORDS);
+    var f = document.createElement("iframe");
+    f.src = "https://www.google.com/maps?q=" + c + "&z=15&output=embed"; f.loading = "lazy"; f.title = "الخريطة"; f.referrerPolicy = "no-referrer-when-downgrade";
+    box.replaceChild(f, svg);
+    var w = $("#wazeLink"); w.href = "https://waze.com/ul?ll=" + c + "&navigate=yes"; w.hidden = false;
+  })();
+
+  /* ----- تأكيد الحضور عبر واتساب ----- */
+  (function () {
+    var form = $("#rsvpForm"); if (!form) return;
+    var note = $("#rsvpNote"), out = $("#gcount"), row = $("#guestsRow"), n = 1;
+    $$("[data-step]", form).forEach(function (b) {
+      b.addEventListener("click", function () { n = Math.min(20, Math.max(1, n + (+b.dataset.step))); out.textContent = n; });
+    });
+    $$("input[name=att]", form).forEach(function (r) {
+      r.addEventListener("change", function () { row.classList.toggle("off", form.att.value === "no"); });
+    });
+    form.name.addEventListener("input", function () { form.name.classList.remove("invalid"); note.textContent = ""; });
+
+    function burst(x, y) {
+      for (var i = 0; i < 20; i++) {
+        var p = document.createElement("i"); p.className = "bp";
+        var a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 140;
+        p.style.left = x + "px"; p.style.top = y + "px";
+        p.style.width = (16 + Math.random() * 16) + "px";
+        p.style.setProperty("--dx", (Math.cos(a) * d).toFixed(0) + "px");
+        p.style.setProperty("--dy", (Math.sin(a) * d - 60).toFixed(0) + "px");
+        p.style.setProperty("--r", ((Math.random() - .5) * 720).toFixed(0) + "deg");
+        p.innerHTML = '<svg viewBox="0 0 120 72"><use href="#petal"/></svg>';
+        document.body.appendChild(p);
+        (function (el) { setTimeout(function () { el.remove(); }, 2100); })(p);
+      }
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var name = form.name.value.trim();
+      note.className = "rsvp__note";
+      if (!name) { form.name.classList.remove("invalid"); void form.name.offsetWidth; form.name.classList.add("invalid"); form.name.focus(); note.classList.add("err"); note.textContent = get("rsvp.errName") || ""; return; }
+      var yes = form.att.value === "yes", msg = form.msg.value.trim();
+      var tpl = (yes ? get("rsvp.msgYes") : get("rsvp.msgNo")) || "";
+      var text = tpl.replace(/\{name\}/g, name).replace(/\{guests\}/g, n).replace(/\{event\}/g, EVENT_NAMES) + (msg ? "\n" + msg : "");
+      if (!RSVP_WHATSAPP) { note.classList.add("err"); note.textContent = get("rsvp.errNumber") || ""; return; }
+      var r = e.submitter ? e.submitter.getBoundingClientRect() : form.getBoundingClientRect();
+      if (!reduce) burst(r.left + r.width / 2, r.top + r.height / 2);
+      note.textContent = (yes ? get("rsvp.thanksYes") : get("rsvp.thanksNo")) || "";
+      setTimeout(function () { window.open("https://wa.me/" + RSVP_WHATSAPP.replace(/\D/g, "") + "?text=" + encodeURIComponent(text), "_blank", "noopener"); }, 900);
+    });
+  })();
+
+  /* ----- الموسيقى الخلفية ----- */
+  var bgm = $("#bgm"), btn = $(".toggle"), root = document.documentElement;
+  var userPaused = false, started = false, lastStart = 0, fadeId = 0;
+  bgm.volume = 0;
+  function fadeTo(v, ms) {
+    cancelAnimationFrame(fadeId);
+    var from = bgm.volume, t0 = performance.now();
+    (function s(t) { var k = Math.min(1, (t - t0) / ms); bgm.volume = from + (v - from) * k; if (k < 1) fadeId = requestAnimationFrame(s); })(t0);
+  }
+  function setUI(on) { root.classList.toggle("is-playing", on); btn.setAttribute("aria-pressed", on ? "true" : "false"); }
+  function play() {
+    var pr = bgm.play();
+    if (pr && pr.then) { pr.then(function () { started = true; setUI(true); fadeTo(MUSIC_VOLUME, 2500); }).catch(function () { setUI(false); }); }
+    else { started = true; setUI(true); fadeTo(MUSIC_VOLUME, 2500); }
+  }
+  function pause() { fadeTo(0, 400); setTimeout(function () { if (userPaused || !started) bgm.pause(); }, 420); setUI(false); }
+
+  /* الموسيقى بتبدأ مع أول نقرة على الظرف (assets/intro/intro.js بيستدعي startMusic).
+     المتصفحات بتمنع الصوت قبل أول لمسة، ونقرة فتح الظرف هي هاي اللمسة. */
+  window.startMusic = function () { lastStart = Date.now(); userPaused = false; play(); };
+  function firstGesture() {
+    if (started || userPaused) return;
+    lastStart = Date.now(); play();
+  }
+  if (!document.getElementById("intro")) {            // بدون ظرف: نفس السلوك القديم (أول لمسة)
+    play();
+    ["pointerup", "touchend", "click", "keydown"].forEach(function (ev) { addEventListener(ev, firstGesture, { once: false, passive: true, capture: true }); });
+  }
+
+  btn.addEventListener("click", function () {
+    if (Date.now() - lastStart < 700) return;          // نفس اللمسة اللي شغّلت الموسيقى، لا نوقفها
+    if (bgm.paused) { userPaused = false; play(); } else { userPaused = true; pause(); }
+  });
+  document.addEventListener("visibilitychange", function () {       // توقف لما تنتقل لتبويب تاني
+    if (document.hidden) { if (!bgm.paused) bgm.pause(); }
+    else if (started && !userPaused) { bgm.play().catch(function () {}); }
+  });
+})();
+</script>
+<script src="assets/intro/intro.js"></script>
+
+</body>
+</html>
